@@ -410,6 +410,27 @@ async function inlineWallpaperImagesForExport(node: HTMLElement): Promise<() => 
   };
 }
 
+function cloneWallpaperForExport(source: HTMLElement, width: number, height: number): { stage: HTMLDivElement; wallpaper: HTMLElement } {
+  const stage = document.createElement("div");
+  stage.className = "export-stage";
+  stage.setAttribute("aria-hidden", "true");
+
+  const canvas = document.createElement("div");
+  canvas.className = "export-wallpaper";
+  Object.assign(canvas.style, {
+    width: `${width}px`,
+    height: `${height}px`,
+    containerName: "wallpaper-preview",
+    containerType: "size",
+  });
+
+  const clone = source.cloneNode(true) as HTMLElement;
+  canvas.appendChild(clone);
+  stage.appendChild(canvas);
+  document.body.appendChild(stage);
+  return { stage, wallpaper: clone };
+}
+
 function WallpaperPreview({ style, scene, quote, categories: selectedCategories, handle, minimalistTheme, checklistTheme, dim, blur, zoom, position, uploadFilter }: {
   style: WallpaperStyle;
   scene: BackgroundOption | null;
@@ -822,7 +843,6 @@ function PreviewDownloadScreen({
   const [showLockscreen, setShowLockscreen] = useState(false);
   const [isDownloading, setIsDownloading] = useState(false);
   const [downloadError, setDownloadError] = useState("");
-  const exportRef = useRef<HTMLDivElement>(null);
   const isPortrait = resolution.height >= resolution.width;
   const isPhone = resolution.id === "android" || resolution.id === "iphone";
   const hasOSChrome = isPhone || ["ipad", "mac", "imac", "windows"].includes(resolution.id);
@@ -850,14 +870,19 @@ function PreviewDownloadScreen({
   };
 
   async function downloadWallpaper() {
-    if (!exportRef.current || isDownloading) return;
+    const previewWallpaper = document.querySelector<HTMLElement>(".final-preview-layout .device-screen > .wallpaper-art");
+    if (!previewWallpaper || isDownloading) return;
     setDownloadError("");
     setIsDownloading(true);
     let restoreBackgroundImages = () => {};
+    let exportStage: HTMLDivElement | null = null;
     try {
-      restoreBackgroundImages = await inlineWallpaperImagesForExport(exportRef.current);
+      const clone = cloneWallpaperForExport(previewWallpaper, resolution.width, resolution.height);
+      exportStage = clone.stage;
+      await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+      restoreBackgroundImages = await inlineWallpaperImagesForExport(clone.wallpaper);
       await document.fonts.ready;
-      const dataUrl = await toPng(exportRef.current, {
+      const dataUrl = await toPng(clone.wallpaper, {
         width: resolution.width,
         height: resolution.height,
         canvasWidth: resolution.width,
@@ -875,6 +900,7 @@ function PreviewDownloadScreen({
         : "We couldn’t create your wallpaper. Please try again.");
     } finally {
       restoreBackgroundImages();
+      exportStage?.remove();
       setIsDownloading(false);
     }
   }
@@ -919,11 +945,6 @@ function PreviewDownloadScreen({
           </div>
         </div>
 
-        <div className="export-stage" aria-hidden="true">
-          <div className="export-wallpaper" ref={exportRef} style={{ width: `${resolution.width}px`, height: `${resolution.height}px`, containerName: "wallpaper-preview", containerType: "size" } as CSSProperties}>
-            <WallpaperPreview {...artProps} />
-          </div>
-        </div>
       </div>
     </main>
   );
