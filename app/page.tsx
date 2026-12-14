@@ -355,6 +355,61 @@ function filterCss(filter: UploadFilter) {
   return filters[filter];
 }
 
+function preloadWallpaperImage(src: string): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const image = new Image();
+    if (!src.startsWith("blob:") && !src.startsWith("data:")) image.crossOrigin = "anonymous";
+    image.decoding = "async";
+    image.onload = () => resolve(image);
+    image.onerror = () => reject(new Error("Wallpaper background could not be loaded."));
+    image.src = src;
+    if (image.complete && image.naturalWidth > 0) resolve(image);
+  });
+}
+
+async function inlineWallpaperImagesForExport(node: HTMLElement): Promise<() => void> {
+  const swaps: Array<{ image: HTMLImageElement; originalSrc: string | null }> = [];
+
+  try {
+    for (const image of Array.from(node.querySelectorAll<HTMLImageElement>(".wallpaper-background-image"))) {
+      const originalSrc = image.getAttribute("src");
+      if (!originalSrc) continue;
+
+      const loadedImage = await preloadWallpaperImage(image.currentSrc || image.src);
+      await loadedImage.decode();
+
+      const canvas = document.createElement("canvas");
+      canvas.width = loadedImage.naturalWidth;
+      canvas.height = loadedImage.naturalHeight;
+      const context = canvas.getContext("2d");
+      if (!context) throw new Error("Wallpaper background could not be prepared for export.");
+      context.drawImage(loadedImage, 0, 0);
+
+      const dataUrl = canvas.toDataURL("image/png");
+      if (!dataUrl.startsWith("data:image/png;base64,")) {
+        throw new Error("Wallpaper background could not be converted for export.");
+      }
+
+      swaps.push({ image, originalSrc });
+      image.src = dataUrl;
+      await image.decode();
+    }
+  } catch (error) {
+    for (const { image, originalSrc } of swaps) {
+      if (originalSrc) image.setAttribute("src", originalSrc);
+      else image.removeAttribute("src");
+    }
+    throw error;
+  }
+
+  return () => {
+    for (const { image, originalSrc } of swaps) {
+      if (originalSrc) image.setAttribute("src", originalSrc);
+      else image.removeAttribute("src");
+    }
+  };
+}
+
 function WallpaperPreview({ style, scene, quote, categories: selectedCategories, handle, minimalistTheme, checklistTheme, dim, blur, zoom, position, uploadFilter }: {
   style: WallpaperStyle;
   scene: BackgroundOption | null;
@@ -409,7 +464,7 @@ function WallpaperPreview({ style, scene, quote, categories: selectedCategories,
 
   return (
     <div className={`${wallpaperClass}${scene ? " has-background" : ""}`} style={wallpaperVars}>
-      {isPhoto && scene && <img className="wallpaper-background-image" src={scene.src} alt="" draggable={false} aria-hidden="true" style={{ objectPosition: `${position.x}% ${position.y}%`, transform: `scale(${zoom / 100})`, filter: photoFilter }} />}
+      {isPhoto && scene && <img className="wallpaper-background-image" src={scene.src} crossOrigin={scene.type === "photo" ? "anonymous" : undefined} alt="" draggable={false} aria-hidden="true" style={{ objectPosition: `${position.x}% ${position.y}%`, transform: `scale(${zoom / 100})`, filter: photoFilter }} />}
       <div className={`art-composition${style === "Goals Checklist" ? " art-checklist" : ""}`}>
         <div className="art-headline">{headline}</div>
         {style === "Cinematic" && (
@@ -798,11 +853,9 @@ function PreviewDownloadScreen({
     if (!exportRef.current || isDownloading) return;
     setDownloadError("");
     setIsDownloading(true);
+    let restoreBackgroundImages = () => {};
     try {
-      if (selected.scene?.type === "photo" || selected.scene?.type === "upload") {
-        const backgroundResponse = await fetch(selected.scene.src, { mode: "cors", cache: "force-cache" });
-        if (!backgroundResponse.ok) throw new Error("Background image could not be read.");
-      }
+      restoreBackgroundImages = await inlineWallpaperImagesForExport(exportRef.current);
       await document.fonts.ready;
       const dataUrl = await toPng(exportRef.current, {
         width: resolution.width,
@@ -818,9 +871,10 @@ function PreviewDownloadScreen({
       anchor.click();
     } catch {
       setDownloadError(selected.scene?.type === "photo" || selected.scene?.type === "upload"
-        ? "We couldn’t read this background for export. Try another background or upload a different photo."
+        ? "We couldn’t prepare this background for export. Please try another background or upload a different photo."
         : "We couldn’t create your wallpaper. Please try again.");
     } finally {
+      restoreBackgroundImages();
       setIsDownloading(false);
     }
   }
