@@ -256,7 +256,54 @@ h1 { margin: 0; color: var(--navy); }
 .wallpaper-goals-checklist.checklist-dark .art-year { color: var(--gold); }
 .wallpaper-goals-checklist.checklist-dark .art-handle { color: rgb(247 248 250 / 78%); }
 @container wallpaper-preview (min-aspect-ratio: 1 / 1) {
-  .art-composition { top: 8%; bottom: 8%; }
+  .art-composition {
+    top: 54%;
+    right: auto;
+    bottom: auto;
+    left: 50%;
+    width: 44cqi;
+    padding: 0;
+    transform: translate(-50%, -50%);
+  }
+  .art-checklist,
+  .wallpaper-goals-checklist .art-checklist,
+  .wallpaper-goals-checklist.checklist-dark .art-checklist {
+    width: 44cqi;
+    height: auto;
+    padding: 5cqb 3cqi;
+  }
+  .art-headline { font-size: 3.2cqb; }
+  .art-categories,
+  .art-category { font-size: 4.5cqb; }
+  .art-quote { font-size: 5cqb; }
+  .art-year { font-size: 6cqb; }
+  .art-author { font-size: 1.5cqb; }
+  .art-handle { font-size: 1.7cqb; }
+}
+@container wallpaper-preview (min-aspect-ratio: 2 / 3) and (max-aspect-ratio: 1 / 1) {
+  .art-composition {
+    top: 54%;
+    right: auto;
+    bottom: auto;
+    left: 50%;
+    width: 72cqi;
+    padding: 0;
+    transform: translate(-50%, -50%);
+  }
+  .art-checklist,
+  .wallpaper-goals-checklist .art-checklist,
+  .wallpaper-goals-checklist.checklist-dark .art-checklist {
+    width: 72cqi;
+    height: auto;
+    padding: 4cqb 3cqi;
+  }
+  .art-headline { font-size: 3cqi; }
+  .art-categories,
+  .art-category { font-size: 4.2cqi; }
+  .art-quote { font-size: 4.6cqi; }
+  .art-year { font-size: 5.5cqi; }
+  .art-author { font-size: 1.5cqi; }
+  .art-handle { font-size: 1.7cqi; }
 }
 .scene-picker { margin-top: 24px; }
 .scene-picker h2 { margin: 0 0 8px; color: var(--slate); font-size: 8px; letter-spacing: .15em; }

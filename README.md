@@ -1,36 +1,32 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# NEW YEAR, NEW ME. — 2027
 
-## Getting Started
+A new year. A new you.
 
-First, run the development server:
+Create a personalized motivational wallpaper that reflects your goals, dreams, and vision for 2027. Free, no account, everything runs in your browser — your photo never leaves your device.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## How it works
+1. Enter your name (optional)
+2. Pick up to 3 life areas: Health, Career, Money, Love, Family, Study, Travel, Growth
+3. Choose a style: Minimalist, Cinematic, or Goals Checklist
+4. Pick a background or upload your own photo
+5. Choose a size and download your PNG wallpaper
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Features
+- 3 wallpaper styles with light/dark variants
+- 24 curated background photos plus gradients and patterns
+- Upload your own photo with zoom, position, dim, blur, and filters
+- Motivational quotes matched to your primary life area
+- Sizes for phones, tablets, laptops, and desktops, plus custom
+- Lockscreen-safe composition, device-matched preview
+- 100% client-side: no login, no database, no tracking of your photo
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Tech stack
+Next.js, TypeScript, Tailwind CSS, Lucide, html-to-image
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Run locally
+npm install, then npm run dev
 
-## Learn More
+## Credits
+Background photos from StockSnap under CC0. See public/wallpapers/CREDITS.md.
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Built by Samuel Lie.
